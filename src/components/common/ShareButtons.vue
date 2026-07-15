@@ -20,6 +20,31 @@ async function copyLink() {
 }
 
 async function shareKakao() {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: props.title,
+        text: props.description,
+        url: props.url,
+      })
+      return
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return
+    }
+  }
+
+  const isOwnSite = props.url.startsWith(window.location.origin)
+
+  if (!isOwnSite) {
+    try {
+      await navigator.clipboard.writeText(props.url)
+      toastStore.show('링크를 복사했습니다. 카카오톡에 붙여넣어 공유해보세요.')
+    } catch {
+      toastStore.show('링크 복사에 실패했습니다.')
+    }
+    return
+  }
+
   try {
     await shareToKakao({
       title: props.title,
@@ -48,10 +73,10 @@ async function shareKakao() {
     </button>
     <button
       type="button"
-      class="rounded-full bg-[#FEE500] px-4 py-2 text-sm font-medium text-[#191600] hover:brightness-95"
+      class="rounded-full bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
       @click="shareKakao"
     >
-      💬 카카오톡 공유
+      📤 공유하기
     </button>
   </div>
 </template>
