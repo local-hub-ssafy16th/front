@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { createPost, deletePost, getPost, getPosts, updatePost, verifyPostPassword } from '@/api/posts'
 import { getApiErrorDetail } from '@/api/errors'
 import type { PostCategory, PostCreatePayload, PostDetail, PostListItem } from '@/types/post'
@@ -13,6 +14,9 @@ import PasswordModal from '@/components/common/PasswordModal.vue'
 import Pagination from '@/components/common/Pagination.vue'
 
 type BoardView = 'list' | 'detail' | 'write' | 'edit'
+
+const route = useRoute()
+const router = useRouter()
 
 const view = ref<BoardView>('list')
 const activeCategory = ref<PostCategory | ''>('')
@@ -82,6 +86,7 @@ async function openDetail(id: number) {
   detail.value = null
   detailError.value = ''
   detailLoading.value = true
+  router.replace({ query: { post: String(id) } })
   try {
     detail.value = await getPost(id)
   } catch (error) {
@@ -99,6 +104,7 @@ function backToList() {
   view.value = 'list'
   selectedPostId.value = null
   detail.value = null
+  router.replace({ query: {} })
   loadPosts()
 }
 
@@ -152,11 +158,8 @@ async function handlePasswordSubmit(password: string) {
     } else if (passwordModalMode.value === 'delete') {
       await deletePost(selectedPostId.value, password)
       passwordModalMode.value = null
-      view.value = 'list'
-      selectedPostId.value = null
-      detail.value = null
       page.value = 1
-      await loadPosts()
+      backToList()
     }
   } catch (error) {
     const errDetail = getApiErrorDetail(error)
@@ -196,7 +199,14 @@ function cancelEdit() {
   view.value = 'detail'
 }
 
-onMounted(loadPosts)
+onMounted(() => {
+  const postId = route.query.post
+  if (postId && !Array.isArray(postId)) {
+    openDetail(Number(postId))
+  } else {
+    loadPosts()
+  }
+})
 </script>
 
 <template>

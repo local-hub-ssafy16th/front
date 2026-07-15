@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 import TabNav from '@/components/layout/TabNav.vue'
 import TourismPanel from '@/components/tourism/TourismPanel.vue'
 import MapPanel from '@/components/map/MapPanel.vue'
@@ -13,7 +14,10 @@ const tabs = [
   { key: 'board', label: '게시판' },
 ]
 
-const activeTab = ref(tabs[0].key)
+const route = useRoute()
+const activeTab = ref(
+  route.query.post ? 'board' : route.query.location ? 'tourism' : tabs[0].key,
+)
 </script>
 
 <template>

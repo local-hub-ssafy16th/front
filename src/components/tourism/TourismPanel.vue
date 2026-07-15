@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { getLocations } from '@/api/locations'
 import type { LocationListItem } from '@/types/location'
 import { TOURISM_CATEGORIES } from '@/constants/tourismCategory'
@@ -11,6 +12,7 @@ import LocationGrid from './LocationGrid.vue'
 import LocationDetailModal from './LocationDetailModal.vue'
 import Pagination from '@/components/common/Pagination.vue'
 
+const route = useRoute()
 const categories = TOURISM_CATEGORIES
 const regions = SEOUL_SIGUNGU
 
@@ -59,7 +61,13 @@ function changePage(target: number) {
   loadLocations()
 }
 
-onMounted(loadLocations)
+onMounted(() => {
+  const locationId = route.query.location
+  if (locationId && !Array.isArray(locationId)) {
+    selectedContentId.value = locationId
+  }
+  loadLocations()
+})
 </script>
 
 <template>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { getLocationDetail } from '@/api/locations'
 import type { LocationDetail } from '@/types/location'
+import ShareButtons from '@/components/common/ShareButtons.vue'
 
 const props = defineProps<{
   contentId: string | null
@@ -11,15 +13,27 @@ const emit = defineEmits<{
   close: []
 }>()
 
+const router = useRouter()
+
 const detail = ref<LocationDetail | null>(null)
 const isLoading = ref(false)
 const errorMessage = ref('')
+
+const shareDescription = computed(() => detail.value?.addr1 ?? detail.value?.content_type_name ?? '')
+const shareUrl = computed(() => {
+  const current = detail.value
+  if (current && current.mapx != null && current.mapy != null) {
+    return `https://map.kakao.com/link/map/${encodeURIComponent(current.title)},${current.mapy},${current.mapx}`
+  }
+  return `${window.location.origin}/?location=${props.contentId}`
+})
 
 watch(
   () => props.contentId,
   async (contentId) => {
     detail.value = null
     errorMessage.value = ''
+    router.replace({ query: contentId ? { location: contentId } : {} })
     if (!contentId) return
     isLoading.value = true
     try {
@@ -80,6 +94,8 @@ watch(
             📍 {{ detail.addr1 }}<span v-if="detail.zipcode"> ({{ detail.zipcode }})</span>
           </p>
           <p v-if="detail.tel" class="text-sm text-gray-600">☎️ {{ detail.tel }}</p>
+
+          <ShareButtons :title="detail.title" :description="shareDescription" :url="shareUrl" />
 
           <div class="mt-2 rounded-xl bg-brand-50 p-3 text-xs leading-relaxed text-gray-500">
             <p>이 서비스는 {{ detail.source.provider }} {{ detail.source.dataset }}의 데이터를 활용하였습니다.</p>

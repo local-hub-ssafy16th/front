@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { PostDetail } from '@/types/post'
 import { postCategoryLabel } from '@/constants/postCategory'
 import { formatDate } from '@/utils/formatDate'
+import ShareButtons from '@/components/common/ShareButtons.vue'
 
-defineProps<{
+const props = defineProps<{
   post: PostDetail | null
   isLoading: boolean
   errorMessage: string
@@ -14,6 +16,12 @@ const emit = defineEmits<{
   edit: []
   delete: []
 }>()
+
+const shareUrl = computed(() => `${window.location.origin}/?post=${props.post?.id}`)
+const shareDescription = computed(() => {
+  const content = props.post?.content ?? ''
+  return content.length > 80 ? `${content.slice(0, 80)}...` : content
+})
 </script>
 
 <template>
@@ -44,6 +52,8 @@ const emit = defineEmits<{
       <h3 class="text-lg font-bold text-gray-900">{{ post.title }}</h3>
       <p class="text-xs text-gray-400">{{ formatDate(post.created_at) }}</p>
       <p class="whitespace-pre-wrap text-sm leading-relaxed text-gray-700">{{ post.content }}</p>
+
+      <ShareButtons :title="post.title" :description="shareDescription" :url="shareUrl" />
 
       <div class="mt-2 flex gap-2">
         <button
