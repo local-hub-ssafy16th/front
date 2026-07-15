@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { getLocations } from '@/api/locations'
+import type { LocationListItem } from '@/types/location'
+import LocationDetailModal from '@/components/tourism/LocationDetailModal.vue'
 
 declare global {
   interface Window {
@@ -14,6 +16,24 @@ const KAKAO_APP_KEY = import.meta.env.VITE_KAKAO_JS_KEY as string | undefined
 const mapContainer = ref<HTMLDivElement | null>(null)
 const isLoading = ref(true)
 const errorMessage = ref('')
+const markerErrorMessage = ref('')
+const selectedContentId = ref<string | null>(null)
+
+function createInfoWindowContent(location: LocationListItem) {
+  const wrapper = document.createElement('div')
+  wrapper.style.cssText = 'padding:6px 10px;font-size:12px;white-space:nowrap;'
+
+  const link = document.createElement('a')
+  link.href = 'javascript:void(0)'
+  link.textContent = `${location.title} 상세보기`
+  link.style.cssText = 'color:#c2410c;text-decoration:underline;cursor:pointer;'
+  link.addEventListener('click', () => {
+    selectedContentId.value = location.content_id
+  })
+
+  wrapper.appendChild(link)
+  return wrapper
+}
 
 function loadKakaoSdk(): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -29,34 +49,33 @@ function loadKakaoSdk(): Promise<void> {
   })
 }
 
-async function renderMap() {
-  if (!mapContainer.value) return
+async function renderMarkers(map: any) {
+  try {
+    const response = await getLocations({ size: 100 })
+    const bounds = new window.kakao.maps.LatLngBounds()
+    let markerCount = 0
 
-  const map = new window.kakao.maps.Map(mapContainer.value, {
-    center: new window.kakao.maps.LatLng(SEOUL_CENTER.lat, SEOUL_CENTER.lng),
-    level: 8,
-  })
+    response.items.forEach((location) => {
+      if (location.mapx == null || location.mapy == null) return
 
-  const response = await getLocations({ size: 100 })
-  const bounds = new window.kakao.maps.LatLngBounds()
+      const position = new window.kakao.maps.LatLng(location.mapy, location.mapx)
+      const marker = new window.kakao.maps.Marker({ position, map })
+      bounds.extend(position)
+      markerCount += 1
 
-  response.items.forEach((location) => {
-    if (location.mapx == null || location.mapy == null) return
-
-    const position = new window.kakao.maps.LatLng(location.mapy, location.mapx)
-    const marker = new window.kakao.maps.Marker({ position, map })
-    bounds.extend(position)
-
-    const infoWindow = new window.kakao.maps.InfoWindow({
-      content: `<div style="padding:6px 10px;font-size:12px;white-space:nowrap;">${location.title}</div>`,
+      const infoWindow = new window.kakao.maps.InfoWindow({
+        content: createInfoWindowContent(location),
+      })
+      window.kakao.maps.event.addListener(marker, 'click', () => {
+        infoWindow.open(map, marker)
+      })
     })
-    window.kakao.maps.event.addListener(marker, 'click', () => {
-      infoWindow.open(map, marker)
-    })
-  })
 
-  if (response.items.length > 0) {
-    map.setBounds(bounds)
+    if (markerCount > 0) {
+      map.setBounds(bounds)
+    }
+  } catch {
+    markerErrorMessage.value = '장소 정보를 불러오지 못했습니다.'
   }
 }
 
@@ -66,14 +85,24 @@ onMounted(async () => {
     isLoading.value = false
     return
   }
+
   try {
     await loadKakaoSdk()
-    await renderMap()
   } catch {
     errorMessage.value = '지도를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.'
-  } finally {
     isLoading.value = false
+    return
   }
+
+  isLoading.value = false
+
+  if (!mapContainer.value) return
+  const map = new window.kakao.maps.Map(mapContainer.value, {
+    center: new window.kakao.maps.LatLng(SEOUL_CENTER.lat, SEOUL_CENTER.lng),
+    level: 8,
+  })
+
+  renderMarkers(map)
 })
 </script>
 
@@ -84,17 +113,19 @@ onMounted(async () => {
     </h2>
 
     <p v-if="errorMessage" class="text-sm text-red-500">{{ errorMessage }}</p>
-    <div
-      v-show="!errorMessage"
-      class="relative flex-1 overflow-hidden rounded-2xl border border-brand-100"
-    >
-      <div
-        v-if="isLoading"
-        class="absolute inset-0 flex items-center justify-center bg-white/70 text-sm text-gray-400"
-      >
-        지도를 불러오는 중...
+    <template v-else>
+      <p v-if="markerErrorMessage" class="mb-2 text-xs text-red-500">{{ markerErrorMessage }}</p>
+      <div class="relative flex-1 overflow-hidden rounded-2xl border border-brand-100">
+        <div
+          v-if="isLoading"
+          class="absolute inset-0 flex items-center justify-center bg-white/70 text-sm text-gray-400"
+        >
+          지도를 불러오는 중...
+        </div>
+        <div ref="mapContainer" class="h-full min-h-[400px] w-full"></div>
       </div>
-      <div ref="mapContainer" class="h-full min-h-[400px] w-full"></div>
-    </div>
+    </template>
+
+    <LocationDetailModal :content-id="selectedContentId" @close="selectedContentId = null" />
   </section>
 </template>
