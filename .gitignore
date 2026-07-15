@@ -1,3 +1,28 @@
 .env
 /node_modules
 /dist
+dist-ssr
+*.local
+/package-lock.json
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+.vscode/extensions.json
+./claude
+.claude/agents/vue-reviewer.md
+.claude/commands/component.md
+.claude/commands/reviews.md
+.claude/docs/api-spec.md
+.claude/docs/frontend-requirements.md
+.claude/docs/requirements.md
+.claude/hooks/lint-fix.sh
+.claude/settings.json
+CLAUDE.md
