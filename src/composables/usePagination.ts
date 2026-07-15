@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import type { PageMeta } from '@/types/location'
+import type { PageMeta } from '@/types/common'
 
 export function usePagination(initialSize = 10) {
   const page = ref(1)

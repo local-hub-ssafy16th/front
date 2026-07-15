@@ -1,9 +1,4 @@
-export interface PageMeta {
-  page: number
-  size: number
-  total: number
-  total_pages: number
-}
+import type { PageMeta } from './common'
 
 export interface LocationListItem {
   content_id: string
