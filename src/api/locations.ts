@@ -1,6 +1,5 @@
 import { http } from './http'
 import type { LocationDetail, LocationListResponse, LocationQuery } from '@/types/location'
-import { getLocationDetailMock, getLocationsMock } from './locations.mock'
 
 export function getLocationsFromApi(query: LocationQuery) {
   return http
@@ -9,7 +8,7 @@ export function getLocationsFromApi(query: LocationQuery) {
 }
 
 export function getLocations(query: LocationQuery) {
-  return getLocationsMock(query)
+  return getLocationsFromApi(query)
 }
 
 export function getLocationDetailFromApi(contentId: string) {
@@ -19,5 +18,5 @@ export function getLocationDetailFromApi(contentId: string) {
 }
 
 export function getLocationDetail(contentId: string) {
-  return getLocationDetailMock(contentId)
+  return getLocationDetailFromApi(contentId)
 }
