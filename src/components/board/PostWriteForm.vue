@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import type { PostCategory, PostCreatePayload } from '@/types/post'
 import { POST_CATEGORIES } from '@/constants/postCategory'
+
+const MAX_IMAGES = 3
 
 const props = defineProps<{
   isSubmitting: boolean
@@ -22,6 +24,8 @@ const category = ref<PostCategory>(categoryOptions[0].value)
 const title = ref('')
 const content = ref('')
 const password = ref('')
+const images = ref<File[]>([])
+const imagePreviews = ref<string[]>([])
 
 const isValid = computed(
   () =>
@@ -33,6 +37,26 @@ const isValid = computed(
     password.value.length <= 20,
 )
 
+function handleFileChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files ?? [])
+  const toAdd = files.slice(0, Math.max(MAX_IMAGES - images.value.length, 0))
+
+  images.value = [...images.value, ...toAdd]
+  imagePreviews.value = [...imagePreviews.value, ...toAdd.map((file) => URL.createObjectURL(file))]
+  input.value = ''
+}
+
+function removeImage(index: number) {
+  URL.revokeObjectURL(imagePreviews.value[index])
+  images.value.splice(index, 1)
+  imagePreviews.value.splice(index, 1)
+}
+
+onBeforeUnmount(() => {
+  imagePreviews.value.forEach((url) => URL.revokeObjectURL(url))
+})
+
 function handleSubmit() {
   if (!isValid.value || props.isSubmitting) return
   emit('submit', {
@@ -40,6 +64,7 @@ function handleSubmit() {
     title: title.value.trim(),
     content: content.value.trim(),
     password: password.value,
+    images: images.value,
   })
 }
 </script>
@@ -88,6 +113,36 @@ function handleSubmit() {
       placeholder="수정·삭제용 비밀번호 (4~20자)"
       class="rounded-full border border-brand-200 px-4 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none"
     />
+
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-medium text-gray-600">
+        사진 첨부 (최대 {{ MAX_IMAGES }}장, 장당 2MB)
+      </label>
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        :disabled="images.length >= MAX_IMAGES"
+        class="text-sm text-gray-600"
+        @change="handleFileChange"
+      />
+      <div v-if="imagePreviews.length" class="flex flex-wrap gap-2">
+        <div
+          v-for="(preview, index) in imagePreviews"
+          :key="preview"
+          class="relative h-20 w-20 overflow-hidden rounded-lg border border-brand-100"
+        >
+          <img :src="preview" class="h-full w-full object-cover" />
+          <button
+            type="button"
+            class="absolute top-1 right-1 rounded-full bg-black/60 px-1.5 text-xs text-white"
+            @click="removeImage(index)"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
 
     <p v-if="errorMessage" class="text-sm text-red-500">{{ errorMessage }}</p>
 

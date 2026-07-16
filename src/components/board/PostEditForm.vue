@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import type { PostDetail } from '@/types/post'
+import { resolveImageUrl } from '@/utils/imageUrl'
+
+const MAX_IMAGES = 3
 
 const props = defineProps<{
   post: PostDetail
@@ -9,12 +12,17 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  submit: [payload: { title: string; content: string }]
+  submit: [payload: { title: string; content: string; keepImageIds: number[]; images: File[] }]
   cancel: []
 }>()
 
 const title = ref(props.post.title)
 const content = ref(props.post.content)
+const existingImages = ref([...props.post.images])
+const newImages = ref<File[]>([])
+const newImagePreviews = ref<string[]>([])
+
+const totalImageCount = computed(() => existingImages.value.length + newImages.value.length)
 
 const isValid = computed(
   () =>
@@ -24,9 +32,41 @@ const isValid = computed(
     content.value.length <= 5000,
 )
 
+function removeExistingImage(imageId: number) {
+  existingImages.value = existingImages.value.filter((image) => image.id !== imageId)
+}
+
+function handleFileChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files ?? [])
+  const toAdd = files.slice(0, Math.max(MAX_IMAGES - totalImageCount.value, 0))
+
+  newImages.value = [...newImages.value, ...toAdd]
+  newImagePreviews.value = [
+    ...newImagePreviews.value,
+    ...toAdd.map((file) => URL.createObjectURL(file)),
+  ]
+  input.value = ''
+}
+
+function removeNewImage(index: number) {
+  URL.revokeObjectURL(newImagePreviews.value[index])
+  newImages.value.splice(index, 1)
+  newImagePreviews.value.splice(index, 1)
+}
+
+onBeforeUnmount(() => {
+  newImagePreviews.value.forEach((url) => URL.revokeObjectURL(url))
+})
+
 function handleSubmit() {
   if (!isValid.value || props.isSubmitting) return
-  emit('submit', { title: title.value.trim(), content: content.value.trim() })
+  emit('submit', {
+    title: title.value.trim(),
+    content: content.value.trim(),
+    keepImageIds: existingImages.value.map((image) => image.id),
+    images: newImages.value,
+  })
 }
 </script>
 
@@ -56,6 +96,52 @@ function handleSubmit() {
         class="resize-none rounded-xl border border-brand-200 px-4 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none"
       ></textarea>
       <span class="self-end text-xs text-gray-400">{{ content.length }}/5000</span>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-medium text-gray-600">
+        사진 첨부 (최대 {{ MAX_IMAGES }}장, 장당 2MB)
+      </label>
+
+      <div v-if="existingImages.length || newImagePreviews.length" class="flex flex-wrap gap-2">
+        <div
+          v-for="image in existingImages"
+          :key="`existing-${image.id}`"
+          class="relative h-20 w-20 overflow-hidden rounded-lg border border-brand-100"
+        >
+          <img :src="resolveImageUrl(image.url)" class="h-full w-full object-cover" />
+          <button
+            type="button"
+            class="absolute top-1 right-1 rounded-full bg-black/60 px-1.5 text-xs text-white"
+            @click="removeExistingImage(image.id)"
+          >
+            ✕
+          </button>
+        </div>
+        <div
+          v-for="(preview, index) in newImagePreviews"
+          :key="preview"
+          class="relative h-20 w-20 overflow-hidden rounded-lg border border-brand-100"
+        >
+          <img :src="preview" class="h-full w-full object-cover" />
+          <button
+            type="button"
+            class="absolute top-1 right-1 rounded-full bg-black/60 px-1.5 text-xs text-white"
+            @click="removeNewImage(index)"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        :disabled="totalImageCount >= MAX_IMAGES"
+        class="text-sm text-gray-600"
+        @change="handleFileChange"
+      />
     </div>
 
     <p v-if="errorMessage" class="text-sm text-red-500">{{ errorMessage }}</p>

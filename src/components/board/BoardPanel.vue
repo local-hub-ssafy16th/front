@@ -3,7 +3,14 @@ import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createPost, deletePost, getPost, getPosts, updatePost, verifyPostPassword } from '@/api/posts'
 import { getApiErrorDetail } from '@/api/errors'
-import type { PostCategory, PostCreatePayload, PostDetail, PostListItem } from '@/types/post'
+import type {
+  PostCategory,
+  PostCreatePayload,
+  PostDetail,
+  PostListItem,
+  PostSearchScope,
+  PostSortOption,
+} from '@/types/post'
 import { POST_CATEGORIES } from '@/constants/postCategory'
 import { usePagination } from '@/composables/usePagination'
 import PostList from './PostList.vue'
@@ -22,6 +29,8 @@ const view = ref<BoardView>('list')
 const activeCategory = ref<PostCategory | ''>('')
 const keyword = ref('')
 const keywordInput = ref('')
+const searchScope = ref<PostSearchScope>('all')
+const sortOption = ref<PostSortOption>('latest')
 const posts = ref<PostListItem[]>([])
 const isLoading = ref(false)
 const errorMessage = ref('')
@@ -51,6 +60,8 @@ async function loadPosts() {
     const response = await getPosts({
       category: activeCategory.value || undefined,
       keyword: keyword.value || undefined,
+      search_scope: searchScope.value,
+      sort: sortOption.value,
       page: page.value,
       size: size.value,
     })
@@ -71,6 +82,18 @@ function selectCategory(value: PostCategory | '') {
 
 function submitSearch() {
   keyword.value = keywordInput.value.trim()
+  page.value = 1
+  loadPosts()
+}
+
+function changeSearchScope(value: PostSearchScope) {
+  searchScope.value = value
+  page.value = 1
+  loadPosts()
+}
+
+function changeSort(value: PostSortOption) {
+  sortOption.value = value
   page.value = 1
   loadPosts()
 }
@@ -172,7 +195,12 @@ async function handlePasswordSubmit(password: string) {
   }
 }
 
-async function submitEdit(payload: { title: string; content: string }) {
+async function submitEdit(payload: {
+  title: string
+  content: string
+  keepImageIds: number[]
+  images: File[]
+}) {
   if (!selectedPostId.value) return
   isUpdating.value = true
   updateError.value = ''
@@ -242,12 +270,21 @@ onMounted(() => {
         </button>
       </div>
 
-      <form class="flex gap-2" @submit.prevent="submitSearch">
+      <form class="flex flex-wrap gap-2" @submit.prevent="submitSearch">
+        <select
+          :value="searchScope"
+          class="rounded-full border border-brand-200 px-3 py-2 text-sm text-brand-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none"
+          @change="changeSearchScope(($event.target as HTMLSelectElement).value as typeof searchScope)"
+        >
+          <option value="all">전체</option>
+          <option value="title">제목</option>
+          <option value="content">내용</option>
+        </select>
         <input
           v-model="keywordInput"
           type="text"
           placeholder="제목, 내용 검색"
-          class="flex-1 rounded-full border border-brand-200 px-4 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none"
+          class="min-w-0 flex-1 rounded-full border border-brand-200 px-4 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none"
         />
         <button
           type="submit"
@@ -256,6 +293,17 @@ onMounted(() => {
           검색
         </button>
       </form>
+
+      <select
+        :value="sortOption"
+        class="w-fit rounded-full border border-brand-200 px-3 py-2 text-sm text-brand-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none"
+        @change="changeSort(($event.target as HTMLSelectElement).value as typeof sortOption)"
+      >
+        <option value="latest">최신순</option>
+        <option value="views">조회수순</option>
+        <option value="likes">좋아요순</option>
+        <option value="comments">댓글순</option>
+      </select>
 
       <p v-if="errorMessage" class="text-sm text-red-500">{{ errorMessage }}</p>
       <PostList v-else :posts="posts" :is-loading="isLoading" @select="openDetail" />
