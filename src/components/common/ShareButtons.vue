@@ -73,7 +73,7 @@ async function shareKakao() {
     </button>
     <button
       type="button"
-      class="rounded-full bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+      class="rounded-full bg-gradient-to-b from-brand-400 to-brand-600 px-4 py-2 text-sm font-medium text-white shadow-md shadow-brand-900/20 transition-shadow hover:shadow-lg"
       @click="shareKakao"
     >
       📤 공유하기

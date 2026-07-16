@@ -29,10 +29,10 @@ function handleSubmit() {
 
 <template>
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
     @click.self="emit('close')"
   >
-    <div class="w-full max-w-sm rounded-3xl bg-white p-5">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-5 shadow-2xl shadow-black/20">
       <h3 class="text-base font-bold text-gray-900">{{ title }}</h3>
       <form class="mt-4 flex flex-col gap-2" @submit.prevent="handleSubmit">
         <input
@@ -55,7 +55,7 @@ function handleSubmit() {
           <button
             type="submit"
             :disabled="!password || isSubmitting"
-            class="flex-1 rounded-full bg-brand-500 py-2 text-sm font-medium text-white disabled:opacity-50"
+            class="flex-1 rounded-full bg-gradient-to-b from-brand-400 to-brand-600 py-2 text-sm font-medium text-white shadow-md shadow-brand-900/20 transition-shadow hover:shadow-lg disabled:opacity-50 disabled:shadow-none"
           >
             {{ isSubmitting ? '확인 중...' : '확인' }}
           </button>

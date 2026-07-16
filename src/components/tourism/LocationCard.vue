@@ -12,15 +12,15 @@ const emit = defineEmits<{
 
 <template>
   <article
-    class="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-sm transition-shadow hover:shadow-md"
+    class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10"
     @click="emit('select', location.content_id)"
   >
-    <div class="aspect-video w-full bg-brand-50">
+    <div class="aspect-video w-full overflow-hidden bg-brand-50">
       <img
         v-if="location.firstimage"
         :src="location.firstimage"
         :alt="location.title"
-        class="h-full w-full object-cover"
+        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
       />
       <div v-else class="flex h-full w-full items-center justify-center text-3xl">
         🏘️

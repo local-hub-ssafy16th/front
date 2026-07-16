@@ -22,7 +22,7 @@ const emit = defineEmits<{
     <li
       v-for="post in posts"
       :key="post.id"
-      class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-brand-100 bg-white px-4 py-3 shadow-sm hover:shadow-md"
+      class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-brand-100 bg-white px-4 py-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg hover:shadow-brand-900/10"
       @click="emit('select', post.id)"
     >
       <div class="flex min-w-0 flex-col gap-1">

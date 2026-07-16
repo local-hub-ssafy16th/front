@@ -72,11 +72,11 @@ async function send() {
     <div ref="messageListEl" class="flex-1 space-y-3 overflow-y-auto">
       <div v-for="message in messages" :key="message.id" class="flex flex-col gap-1.5">
         <p
-          class="w-fit max-w-[80%] rounded-2xl px-3 py-2 text-sm"
+          class="w-fit max-w-[80%] rounded-2xl px-3 py-2 text-sm shadow-sm"
           :class="
             message.role === 'assistant'
-              ? 'bg-brand-50 text-gray-800'
-              : 'ml-auto bg-brand-500 text-white'
+              ? 'bg-white text-gray-800 ring-1 ring-brand-100'
+              : 'ml-auto bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-brand-900/20'
           "
         >
           {{ message.content }}
@@ -105,7 +105,10 @@ async function send() {
         </div>
       </div>
 
-      <p v-if="isSending" class="w-fit rounded-2xl bg-brand-50 px-3 py-2 text-sm text-gray-400">
+      <p
+        v-if="isSending"
+        class="w-fit rounded-2xl bg-white px-3 py-2 text-sm text-gray-400 shadow-sm ring-1 ring-brand-100"
+      >
         방네봇이 답변을 작성 중이에요...
       </p>
       <p v-if="errorMessage" class="text-sm text-red-500">{{ errorMessage }}</p>
@@ -122,7 +125,7 @@ async function send() {
       <button
         type="submit"
         :disabled="isSending || !draft.trim()"
-        class="rounded-full bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50"
+        class="rounded-full bg-gradient-to-b from-brand-400 to-brand-600 px-4 py-2 text-sm font-medium text-white shadow-md shadow-brand-900/20 transition-shadow hover:shadow-lg disabled:opacity-50 disabled:shadow-none"
       >
         전송
       </button>

@@ -50,11 +50,11 @@ watch(
 <template>
   <div
     v-if="contentId"
-    class="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4"
     @click.self="emit('close')"
   >
     <div
-      class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-y-auto rounded-t-3xl bg-white sm:rounded-3xl"
+      class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-y-auto rounded-t-3xl bg-white shadow-2xl shadow-black/30 sm:rounded-3xl"
     >
       <div v-if="isLoading" class="py-20 text-center text-sm text-gray-400">불러오는 중...</div>
       <p v-else-if="errorMessage" class="py-20 text-center text-sm text-red-500">

@@ -71,7 +71,7 @@ function handleSubmit() {
       <button
         type="submit"
         :disabled="!isValid || isSubmitting"
-        class="flex-1 rounded-full bg-brand-500 py-2 text-sm font-medium text-white disabled:opacity-50"
+        class="flex-1 rounded-full bg-gradient-to-b from-brand-400 to-brand-600 py-2 text-sm font-medium text-white shadow-md shadow-brand-900/20 transition-shadow hover:shadow-lg disabled:opacity-50 disabled:shadow-none"
       >
         {{ isSubmitting ? '저장 중...' : '저장' }}
       </button>

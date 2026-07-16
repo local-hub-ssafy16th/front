@@ -218,7 +218,7 @@ onMounted(() => {
         </h2>
         <button
           type="button"
-          class="rounded-full bg-brand-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-600"
+          class="rounded-full bg-gradient-to-b from-brand-400 to-brand-600 px-4 py-1.5 text-sm font-medium text-white shadow-md shadow-brand-900/20 transition-shadow hover:shadow-lg"
           @click="openWrite"
         >
           글쓰기
@@ -230,11 +230,11 @@ onMounted(() => {
           v-for="option in POST_CATEGORIES"
           :key="option.value"
           type="button"
-          class="rounded-full border px-3 py-1 text-sm transition-colors"
+          class="rounded-full border px-3 py-1 text-sm transition-all duration-200"
           :class="
             activeCategory === option.value
-              ? 'border-brand-500 bg-brand-500 text-white'
-              : 'border-brand-200 text-brand-700/80 hover:border-brand-400'
+              ? 'border-transparent bg-gradient-to-b from-brand-400 to-brand-600 text-white shadow-md shadow-brand-900/20'
+              : 'border-brand-200 text-brand-700/80 hover:border-brand-400 hover:bg-brand-50'
           "
           @click="selectCategory(option.value)"
         >
